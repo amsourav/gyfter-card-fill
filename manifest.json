@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "GyFTR Card Autofill",
+  "version": "2.1.0",
+  "description": "Fill card number, name and expiry on the GyFTR payment page. Multiple cards, optional master-password encryption. CVV is never stored.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["https://pay.gyftr.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "GyFTR Card Autofill",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://pay.gyftr.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>GyFTR Card Autofill</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        width: 320px;
+        margin: 0;
+        font: 14px/1.4 system-ui, -apple-system, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+      }
+      header h1 {
+        font-size: 15px;
+        margin: 0;
+      }
+      header a {
+        font-size: 13px;
+        color: #0d6efd;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .view {
+        padding: 12px 14px;
+      }
+      .hidden {
+        display: none;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      button.primary {
+        margin-top: 12px;
+        width: 100%;
+        padding: 9px;
+        border: none;
+        border-radius: 8px;
+        background: #0d6efd;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button.primary:hover {
+        background: #0b5ed7;
+      }
+      button.link {
+        background: none;
+        border: none;
+        color: #0d6efd;
+        cursor: pointer;
+        font-size: 13px;
+        padding: 0;
+      }
+      .card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 8px;
+        margin-bottom: 8px;
+        cursor: pointer;
+      }
+      .card:hover {
+        border-color: #0d6efd;
+      }
+      .card .label {
+        font-weight: 600;
+      }
+      .card .meta {
+        color: #6c757d;
+        font-size: 12px;
+      }
+      .error {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .foot {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 12px;
+      }
+      .muted {
+        color: #6c757d;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>GyFTR Card Autofill</h1>
+      <a href="#" id="manage">Manage</a>
+    </header>
+
+    <div id="lock-view" class="view hidden">
+      <p class="muted">Enter your master password to unlock your cards.</p>
+      <input id="password" type="password" placeholder="Master password" />
+      <button class="primary" id="unlock">Unlock</button>
+      <div class="error" id="lock-error"></div>
+    </div>
+
+    <div id="list-view" class="view hidden">
+      <div class="error hidden" id="list-error"></div>
+      <div id="card-list"></div>
+      <div id="empty-view" class="hidden">
+        <p class="muted">No cards saved yet.</p>
+        <button class="primary" id="add-first">Add a card</button>
+      </div>
+      <div class="foot">
+        <button class="link" id="lock">Lock vault</button>
+      </div>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
