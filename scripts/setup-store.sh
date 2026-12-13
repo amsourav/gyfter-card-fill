@@ -35,9 +35,15 @@ condition+=" && assertion.environment == 'chrome-web-store'"
   --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id" \
   --attribute-condition="$condition"
 
-gcloud iam service-accounts add-iam-policy-binding "$email" --project="$project" \
-  --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/$identity/attribute.repository_id/1493808696"
+for attempt in 1 2 3 4; do
+  if gcloud iam service-accounts add-iam-policy-binding "$email" --project="$project" \
+    --role=roles/iam.workloadIdentityUser \
+    --member="principalSet://iam.googleapis.com/$identity/attribute.repository_id/1493808696"; then
+    break
+  fi
+  if [[ $attempt == 4 ]]; then exit 1; fi
+  sleep $((attempt * 10))
+done
 
 echo "CWS_PROVIDER=$identity/providers/github"
 echo "CWS_SERVICE_ACCOUNT=$email"
