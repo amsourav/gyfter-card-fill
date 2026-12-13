@@ -1,6 +1,6 @@
-# GyFTR Card Autofill
+# Card Autofill
 
-A Chrome extension that fills card number, name and expiry into the GyFTR
+An extension that fills card number, name and expiry into the
 payment form (`https://pay.gyftr.com/`). Supports **multiple cards**, an
 optional **master-password encrypted vault**, and **never stores or fills CVV**.
 
@@ -11,15 +11,22 @@ optional **master-password encrypted vault**, and **never stores or fills CVV**.
   the page → **"Fill card details"** (fills your default card).
 - Optional master password: cards are encrypted on disk with **AES-256-GCM**
   using a key derived via **PBKDF2 (SHA-256, 310,000 iterations)**.
-- Unlocked cards live only in memory (`chrome.storage.session`) and are cleared
-  when the browser closes or you press **Lock vault**.
+- Unlocks use session storage when available. Otherwise the extension caches
+  decrypted cards on disk. The cache expires after 30 minutes and is deleted
+  on the next access. **Lock vault** removes it immediately.
 
 ## Install
 
-1. Open `chrome://extensions`.
-2. Enable **Developer mode** (toggle top-right).
-3. Click **Load unpacked** and select this folder (`gyftr-card-autofill`).
-4. Pin the extension (optional).
+Download `card-autofill` from a successful **Package extensions** run in GitHub Actions.
+Extract the archive first.
+
+- Chrome desktop. Extract `chrome.zip`. In `chrome://extensions`, enable
+  Developer mode and select **Load unpacked** on the extracted folder.
+- Firefox desktop. Load `firefox.xpi` temporarily in `about:debugging`.
+  Regular installs on desktop and Android require Mozilla signing.
+- Safari on macOS and iOS. Open `safari/Card Autofill/Card Autofill.xcodeproj`
+  in Xcode. Select the platform and signing team, build the app, then enable
+  the extension in Safari and grant access to `pay.gyftr.com`.
 
 ## Configure
 
@@ -34,17 +41,24 @@ optional **master-password encrypted vault**, and **never stores or fills CVV**.
 ## Use
 
 - **Toolbar icon** → unlock (if encrypted) → click a card → filled on the open
-  GyFTR page.
+  payment page.
 - **Right-click → "Fill card details"** → fills the default card directly (only
   if the vault is already unlocked; otherwise it tells you to use the icon).
 - Type your CVV manually, then proceed.
 
-## Files
+## Build
 
-- `manifest.json` — Manifest V3.
-- `background.js` — context menu + default-card fill.
-- `content.js` — fills the form fields (no storage/network access).
+Use Bun 1.3.9 and Node.js 24 for `web-ext`. The shared TypeScript and
+assets live in `packages/core`. Each browser workspace supplies manifest overrides.
 
-- `popup.html` / `popup.js` — unlock + card picker.
-- `options.html` / `options.js` — multi-card + password management.
-- `crypto.js` — shared AES-GCM / PBKDF2 helpers.
+```sh
+bun install --frozen-lockfile
+bun run typecheck
+bun run build
+bun run lint:firefox
+```
+
+Load `dist/chrome` directly for development. Run `bun run package:chrome`
+or `bun run package:firefox` to build one archive. Chrome packaging uses `zip`.
+On macOS with Xcode, `bun run package` builds all targets in `artifacts/`.
+Run `bun run verify` to compare their contents with `dist/` and list the Xcode targets.

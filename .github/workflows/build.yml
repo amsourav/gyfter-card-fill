@@ -1,0 +1,29 @@
+name: Package extensions
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.9
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run package
+      - run: bun run lint:firefox
+      - run: bun run verify
+      - uses: actions/upload-artifact@v7
+        with:
+          name: card-autofill
+          path: artifacts/
+          if-no-files-found: error

@@ -1,37 +1,38 @@
-const $ = (id) => document.getElementById(id);
+import { ext } from "./browser";
+import { cardDetails } from "./card-view";
+import { clearCachedCards } from "./storage";
+import { encryptCards, decryptCards } from "./crypto";
+import type { Card, Mode, Vault } from "./cards";
 
-let mode = "plain";
-let cards = [];
-let defaultCardId = null;
-let password = null; // held in memory only while the vault is unlocked
+const $ = (id: string): HTMLElement => {
+  const el = document.getElementById(id);
+  if (!el) throw new Error("Missing element #" + id);
+  return el;
+};
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[c]));
-}
+let mode: Mode = "plain";
+let cards: Card[] = [];
+let defaultCardId: string | null = null;
+let password: string | null = null;
 
-function show(id) {
+function show(id: string): void {
   $(id).classList.remove("hidden");
 }
-function hide(id) {
+
+function hide(id: string): void {
   $(id).classList.add("hidden");
 }
 
-function setMsg(id, text, isError) {
+function setMsg(id: string, text: string, isError: boolean): void {
   const el = $(id);
   el.textContent = text || "";
   el.style.color = isError ? "#dc3545" : "#198754";
 }
 
-async function init() {
-  const data = await chrome.storage.local.get(["mode", "cards", "vault", "defaultCardId"]);
-  mode = data.mode || "plain";
-  defaultCardId = data.defaultCardId || null;
+async function init(): Promise<void> {
+  const data = await ext.storage.local.get(["mode", "cards", "vault", "defaultCardId"]);
+  mode = data.mode === "encrypted" ? "encrypted" : "plain";
+  defaultCardId = (data.defaultCardId as string | null) ?? null;
 
   if (mode === "encrypted") {
     hide("main-view");
@@ -39,17 +40,17 @@ async function init() {
     return;
   }
 
-  cards = data.cards || [];
+  cards = (data.cards as Card[] | undefined) ?? [];
   showMain();
 }
 
-function showMain() {
+function showMain(): void {
   show("main-view");
   hide("lock-view");
   render();
 }
 
-function render() {
+function render(): void {
   const list = $("cardList");
   list.innerHTML = "";
 
@@ -57,18 +58,18 @@ function render() {
     hide("noCards");
     for (const card of cards) {
       const isDefault = card.id === defaultCardId;
-      const label = card.label || "Card ending " + card.cardNumber.slice(-4);
       const el = document.createElement("div");
-      el.className = "card";
-      el.innerHTML =
-        '<div class="card-head"><div><strong>' + escapeHtml(label) + "</strong> " +
-        (isDefault ? '<span class="badge">Default</span>' : "") +
-        '<div class="meta">•••• ' + card.cardNumber.slice(-4) + " • " +
-        escapeHtml(card.name) + " • " + escapeHtml(card.expiry) + "</div></div>" +
-        '<div class="card-actions">' +
-        (!isDefault ? '<button data-action="default" data-id="' + card.id + '">Set default</button>' : "") +
-        '<button data-action="delete" data-id="' + card.id + '">Delete</button>' +
-        "</div></div>";
+      el.className = "card card-head";
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+      for (const action of isDefault ? ["delete"] : ["default", "delete"]) {
+        const button = document.createElement("button");
+        button.dataset.action = action;
+        button.dataset.id = card.id;
+        button.textContent = action === "default" ? "Set default" : "Delete";
+        actions.append(button);
+      }
+      el.append(cardDetails(card, isDefault), actions);
       list.appendChild(el);
     }
   } else {
@@ -77,7 +78,9 @@ function render() {
 
   const banner = $("security-banner");
   if (mode === "encrypted") {
-    banner.textContent = "Encryption is ON — cards are stored encrypted on disk and unlocked only in memory.";
+    banner.textContent = ext.storage.session
+      ? "Encryption is on. Unlocked cards stay in memory."
+      : "Encryption is on. Unlocking saves a plaintext copy locally for 30 minutes. Lock the vault to remove it immediately. Expired copies are removed on next access.";
     banner.className = "banner on";
   } else {
     banner.textContent = "Encryption is OFF — cards are stored unencrypted on disk. Consider setting a master password below.";
@@ -87,7 +90,7 @@ function render() {
   renderPasswordSection();
 }
 
-function renderPasswordSection() {
+function renderPasswordSection(): void {
   const sec = $("password-section");
   if (mode === "plain") {
     sec.innerHTML =
@@ -118,68 +121,73 @@ function renderPasswordSection() {
   }
 }
 
-async function persist() {
-  // Any change invalidates the in-memory unlock so the popup re-reads fresh data.
-  await chrome.storage.session.remove("unlockedCards");
+async function persist(): Promise<void> {
+  await clearCachedCards();
 
   if (mode === "encrypted") {
-    const vault = await CardCrypto.encrypt(cards, password);
-    await chrome.storage.local.set({ mode, vault, defaultCardId });
-    await chrome.storage.local.remove("cards");
+    if (password === null) {
+      throw new Error("Password required to persist an encrypted vault");
+    }
+    const vault = await encryptCards(cards, password);
+    await ext.storage.local.set({ mode, vault, defaultCardId });
+    await ext.storage.local.remove("cards");
   } else {
-    await chrome.storage.local.set({ mode, cards, defaultCardId });
-    await chrome.storage.local.remove("vault");
+    await ext.storage.local.set({ mode, cards, defaultCardId });
+    await ext.storage.local.remove("vault");
   }
 }
 
-function formatExpiry(value) {
+function formatExpiry(value: string): string {
   const d = value.replace(/\D/g, "").slice(0, 4);
   return d.length <= 2 ? d : d.slice(0, 2) + "/" + d.slice(2);
 }
 
 $("expiry").addEventListener("input", (e) => {
-  e.target.value = formatExpiry(e.target.value);
+  const el = e.target as HTMLInputElement;
+  el.value = formatExpiry(el.value);
 });
 
 $("unlockBtn").addEventListener("click", async () => {
-  const pwd = $("lockPassword").value;
-  const { vault } = await chrome.storage.local.get("vault");
+  const pwd = ($("lockPassword") as HTMLInputElement).value;
+  const { vault } = await ext.storage.local.get("vault");
   try {
-    cards = await CardCrypto.decrypt(vault, pwd);
+    cards = await decryptCards(vault as Vault, pwd);
     password = pwd;
-    $("lockPassword").value = "";
+    ($("lockPassword") as HTMLInputElement).value = "";
     setMsg("lockMsg", "", false);
     showMain();
-  } catch (e) {
+  } catch {
     setMsg("lockMsg", "Wrong password.", true);
   }
 });
 
 $("lockPassword").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") $("unlockBtn").click();
+  if ((e as KeyboardEvent).key === "Enter") $("unlockBtn").click();
 });
 
 $("addBtn").addEventListener("click", async () => {
-  const label = $("label").value.trim();
-  const cardNumber = $("cardNumber").value.replace(/\D/g, "");
-  const name = $("name").value.trim();
-  const expiry = $("expiry").value.trim();
+  const label = ($("label") as HTMLInputElement).value.trim();
+  const cardNumber = ($("cardNumber") as HTMLInputElement).value.replace(/\D/g, "");
+  const name = ($("name") as HTMLInputElement).value.trim();
+  const expiry = ($("expiry") as HTMLInputElement).value.trim();
 
-  if (cardNumber.length < 13 || cardNumber.length > 19) return setMsg("addMsg", "Card number must be 13\u201319 digits.", true);
+  if (cardNumber.length < 13 || cardNumber.length > 19) {
+    return setMsg("addMsg", "Card number must be 13\u201319 digits.", true);
+  }
   if (!name) return setMsg("addMsg", "Please enter the name on the card.", true);
-  if (!/^\d{2}\/\d{2}$/.test(expiry)) return setMsg("addMsg", "Expiry must be MM/YY.", true);
+  if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+    return setMsg("addMsg", "Expiry must be MM/YY.", true);
+  }
 
-  const id = crypto.randomUUID
-    ? crypto.randomUUID()
-    : "c" + Date.now() + Math.random().toString(16).slice(2);
+  const id = crypto.randomUUID();
 
   cards.push({ id, label, cardNumber, name, expiry });
   if (!defaultCardId) defaultCardId = id;
 
-  $("label").value = "";
-  $("cardNumber").value = "";
-  $("name").value = "";
-  $("expiry").value = "";
+  ($("label") as HTMLInputElement).value = "";
+  ($("cardNumber") as HTMLInputElement).value = "";
+  ($("name") as HTMLInputElement).value = "";
+  ($("expiry") as HTMLInputElement).value = "";
   setMsg("addMsg", "", false);
 
   await persist();
@@ -187,9 +195,10 @@ $("addBtn").addEventListener("click", async () => {
 });
 
 $("cardList").addEventListener("click", async (e) => {
-  const btn = e.target.closest("button");
+  const btn = (e.target as HTMLElement).closest("button");
   if (!btn) return;
   const id = btn.dataset.id;
+  if (!id) return;
 
   if (btn.dataset.action === "delete") {
     cards = cards.filter((c) => c.id !== id);
@@ -203,9 +212,9 @@ $("cardList").addEventListener("click", async (e) => {
   }
 });
 
-async function enableEncryption() {
-  const p = $("newPassword").value;
-  const c = $("confirmPassword").value;
+async function enableEncryption(): Promise<void> {
+  const p = ($("newPassword") as HTMLInputElement).value;
+  const c = ($("confirmPassword") as HTMLInputElement).value;
   if (p.length < 8) return setMsg("pwMsg", "Password must be at least 8 characters.", true);
   if (p !== c) return setMsg("pwMsg", "Passwords do not match.", true);
   password = p;
@@ -215,14 +224,14 @@ async function enableEncryption() {
   render();
 }
 
-async function changePassword() {
-  const cur = $("curPassword").value;
-  const p = $("newPassword2").value;
-  const c = $("confirmPassword2").value;
-  const { vault } = await chrome.storage.local.get("vault");
+async function changePassword(): Promise<void> {
+  const cur = ($("curPassword") as HTMLInputElement).value;
+  const p = ($("newPassword2") as HTMLInputElement).value;
+  const c = ($("confirmPassword2") as HTMLInputElement).value;
+  const { vault } = await ext.storage.local.get("vault");
   try {
-    await CardCrypto.decrypt(vault, cur);
-  } catch (e) {
+    await decryptCards(vault as Vault, cur);
+  } catch {
     return setMsg("pwMsg", "Current password is incorrect.", true);
   }
   if (p.length < 8) return setMsg("pwMsg", "Password must be at least 8 characters.", true);
@@ -233,12 +242,12 @@ async function changePassword() {
   render();
 }
 
-async function removePassword() {
-  const cur = $("curPasswordRemove").value;
-  const { vault } = await chrome.storage.local.get("vault");
+async function removePassword(): Promise<void> {
+  const cur = ($("curPasswordRemove") as HTMLInputElement).value;
+  const { vault } = await ext.storage.local.get("vault");
   try {
-    await CardCrypto.decrypt(vault, cur);
-  } catch (e) {
+    await decryptCards(vault as Vault, cur);
+  } catch {
     return setMsg("rmMsg", "Current password is incorrect.", true);
   }
   mode = "plain";
@@ -248,4 +257,4 @@ async function removePassword() {
   render();
 }
 
-init();
+void init();
