@@ -1,5 +1,5 @@
 import { ext } from "./browser";
-import { cardDetails } from "./card-view";
+import { cardDetails, orderedCards } from "./card-view";
 import { clearCachedCards } from "./storage";
 import { encryptCards, decryptCards } from "./crypto";
 import type { Card, Mode, Vault } from "./cards";
@@ -26,7 +26,7 @@ function hide(id: string): void {
 function setMsg(id: string, text: string, isError: boolean): void {
   const el = $(id);
   el.textContent = text || "";
-  el.style.color = isError ? "#dc3545" : "#198754";
+  el.style.color = isError ? "var(--danger)" : "var(--accent)";
 }
 
 async function init(): Promise<void> {
@@ -47,6 +47,7 @@ async function init(): Promise<void> {
 function showMain(): void {
   show("main-view");
   hide("lock-view");
+  renderPasswordSection();
   render();
 }
 
@@ -56,20 +57,25 @@ function render(): void {
 
   if (cards.length) {
     hide("noCards");
-    for (const card of cards) {
-      const isDefault = card.id === defaultCardId;
+    for (const [index, card] of orderedCards(cards, defaultCardId).entries()) {
+      const isDefault = index === 0;
       const el = document.createElement("div");
-      el.className = "card card-head";
-      const actions = document.createElement("div");
+      el.className = "saved";
+      const actions = document.createElement("details");
       actions.className = "card-actions";
+      const summary = document.createElement("summary");
+      summary.textContent = "•••";
+      summary.setAttribute("aria-label", `Manage card ending ${card.cardNumber.slice(-4)}`);
+      const menu = document.createElement("div");
+      actions.append(summary, menu);
       for (const action of isDefault ? ["delete"] : ["default", "delete"]) {
         const button = document.createElement("button");
         button.dataset.action = action;
         button.dataset.id = card.id;
         button.textContent = action === "default" ? "Set default" : "Delete";
-        actions.append(button);
+        menu.append(button);
       }
-      el.append(cardDetails(card, isDefault), actions);
+      el.append(cardDetails(card, index), actions);
       list.appendChild(el);
     }
   } else {
@@ -77,17 +83,15 @@ function render(): void {
   }
 
   const banner = $("security-banner");
+  $("password-state").textContent = mode === "encrypted" ? "Enabled" : "Off";
   if (mode === "encrypted") {
     banner.textContent = ext.storage.session
       ? "Encryption is on. Unlocked cards stay in memory."
       : "Encryption is on. Unlocking saves a plaintext copy locally for 30 minutes. Lock the vault to remove it immediately. Expired copies are removed on next access.";
-    banner.className = "banner on";
   } else {
     banner.textContent = "Encryption is OFF — cards are stored unencrypted on disk. Consider setting a master password below.";
-    banner.className = "banner off";
   }
 
-  renderPasswordSection();
 }
 
 function renderPasswordSection(): void {
@@ -188,10 +192,15 @@ $("addBtn").addEventListener("click", async () => {
   ($("cardNumber") as HTMLInputElement).value = "";
   ($("name") as HTMLInputElement).value = "";
   ($("expiry") as HTMLInputElement).value = "";
-  setMsg("addMsg", "", false);
-
   await persist();
   render();
+  setMsg("addMsg", "Card saved.", false);
+});
+
+document.addEventListener("click", (event) => {
+  for (const menu of Array.from(document.querySelectorAll<HTMLDetailsElement>(".card-actions[open]"))) {
+    if (!menu.contains(event.target as Node)) menu.open = false;
+  }
 });
 
 $("cardList").addEventListener("click", async (e) => {
@@ -201,6 +210,7 @@ $("cardList").addEventListener("click", async (e) => {
   if (!id) return;
 
   if (btn.dataset.action === "delete") {
+    if (!confirm("Delete this saved card?")) return;
     cards = cards.filter((c) => c.id !== id);
     if (defaultCardId === id) defaultCardId = cards.length ? cards[0].id : null;
     await persist();
@@ -220,6 +230,7 @@ async function enableEncryption(): Promise<void> {
   password = p;
   mode = "encrypted";
   await persist();
+  renderPasswordSection();
   setMsg("pwMsg", "Encryption enabled.", false);
   render();
 }
@@ -238,6 +249,7 @@ async function changePassword(): Promise<void> {
   if (p !== c) return setMsg("pwMsg", "Passwords do not match.", true);
   password = p;
   await persist();
+  renderPasswordSection();
   setMsg("pwMsg", "Password changed.", false);
   render();
 }
@@ -253,7 +265,8 @@ async function removePassword(): Promise<void> {
   mode = "plain";
   password = null;
   await persist();
-  setMsg("rmMsg", "Password removed. Cards stored unencrypted.", false);
+  renderPasswordSection();
+  setMsg("pwMsg", "Password removed. Cards stored unencrypted.", false);
   render();
 }
 

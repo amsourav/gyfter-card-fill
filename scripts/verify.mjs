@@ -16,6 +16,9 @@ for (const target of ["chrome", "firefox", "safari"]) {
   ];
   for (const page of files.filter(name => name.endsWith(".html"))) {
     const html = await Bun.file(`${dist}/${page}`).text();
+    for (const match of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
+      if (!files.includes(match[1])) files.push(match[1]);
+    }
     for (const match of html.matchAll(/<script src="([^"]+)"/g)) files.push(match[1]);
   }
   assert.deepEqual(readdirSync(dist).sort(), files.sort());

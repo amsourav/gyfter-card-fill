@@ -1,5 +1,5 @@
 import { ext, openOptionsPage } from "./browser";
-import { cardDetails } from "./card-view";
+import { cardDetails, orderedCards } from "./card-view";
 import { getCachedCards, setCachedCards, clearCachedCards } from "./storage";
 import { decryptCards } from "./crypto";
 import type { Card, Vault } from "./cards";
@@ -11,6 +11,7 @@ const $ = (id: string): HTMLElement => {
 };
 
 let isEncrypted = false;
+let defaultId: string | null = null;
 
 function hide(el: HTMLElement): void {
   el.classList.add("hidden");
@@ -21,7 +22,8 @@ function show(el: HTMLElement): void {
 }
 
 async function loadState(): Promise<void> {
-  const { mode } = await ext.storage.local.get("mode");
+  const { mode, defaultCardId } = await ext.storage.local.get(["mode", "defaultCardId"]);
+  defaultId = typeof defaultCardId === "string" ? defaultCardId : null;
   isEncrypted = mode === "encrypted";
 
   if (isEncrypted) {
@@ -35,6 +37,8 @@ async function loadState(): Promise<void> {
 }
 
 function renderLock(): void {
+  $("card-list").replaceChildren();
+  hide($("lock"));
   hide($("list-view"));
   show($("lock-view"));
   $("lock-error").textContent = "";
@@ -48,21 +52,21 @@ function renderList(cards: Card[]): void {
   $("list-error").classList.add("hidden");
 
   const list = $("card-list");
-  list.innerHTML = "";
+  list.replaceChildren();
+  $("picker-title").textContent = cards.length ? "Choose a card" : "No saved cards";
+  $("lock").classList.toggle("hidden", !isEncrypted);
 
   if (!cards.length) {
     show($("empty-view"));
-    hide($("lock"));
     return;
   }
 
   hide($("empty-view"));
-  $("lock").style.display = isEncrypted ? "" : "none";
 
-  for (const card of cards) {
-    const row = document.createElement("div");
-    row.className = "card";
-    row.append(cardDetails(card));
+  for (const [index, card] of orderedCards(cards, defaultId).entries()) {
+    const row = document.createElement("button");
+    row.className = "picker";
+    row.append(cardDetails(card, index));
     row.addEventListener("click", () => fillCard(card));
     list.appendChild(row);
   }
