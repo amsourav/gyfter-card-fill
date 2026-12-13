@@ -1,0 +1,11 @@
+{
+  "baseBranch": "main",
+  "fixed": [["@card-autofill/*"]],
+  "linked": [],
+  "privatePackages": { "version": true, "tag": false },
+  "changelog": false,
+  "commit": false,
+  "access": "restricted",
+  "updateInternalDependencies": "patch",
+  "ignore": []
+}
