@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { targets } from "./build.mjs";
 import { spawnSync } from "node:child_process";
@@ -19,6 +19,16 @@ function packageChrome() {
   rmSync(out, { force: true });
   run("zip", ["-rX", out, "."], { cwd: src });
   console.log("packaged artifacts/chrome.zip");
+
+  const store = resolve(root, "dist", "chrome-web-store");
+  const archive = resolve(artifacts, "chrome-web-store.zip");
+  rmSync(store, { recursive: true, force: true });
+  cpSync(src, store, { recursive: true });
+  const manifest = JSON.parse(readFileSync(resolve(store, "manifest.json"), "utf8"));
+  delete manifest.key;
+  writeFileSync(resolve(store, "manifest.json"), JSON.stringify(manifest, null, 2));
+  rmSync(archive, { force: true });
+  run("zip", ["-qrX", archive, "."], { cwd: store });
 }
 
 function packageFirefox() {
