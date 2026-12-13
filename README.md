@@ -17,14 +17,13 @@ optional **master-password encrypted vault**, and **never stores or fills CVV**.
 
 ## Install
 
-Download `card-autofill` from a successful **Package extensions** run in GitHub Actions.
-Extract the archive first.
+Download the package for your browser from **Releases**.
 
 - Chrome desktop. Extract `chrome.zip`. In `chrome://extensions`, enable
   Developer mode and select **Load unpacked** on the extracted folder.
 - Firefox desktop. Load `firefox.xpi` temporarily in `about:debugging`.
   Regular installs on desktop and Android require Mozilla signing.
-- Safari on macOS and iOS. Open `safari/Card Autofill/Card Autofill.xcodeproj`
+- Safari on macOS and iOS. Extract `safari-xcode.zip`. Open `Card Autofill/Card Autofill.xcodeproj`
   in Xcode. Select the platform and signing team, build the app, then enable
   the extension in Safari and grant access to `pay.gyftr.com`.
 
@@ -79,4 +78,5 @@ On pushes to `main`, Actions selects the highest bump since the current
 `vX.Y.Z` tag. Before the first tag it reads all non-merge commits.
 Changesets versions all workspaces together. After package verification
 and artifact upload, Actions pushes the version commit and tag together.
+It then creates a GitHub Release with Chrome, Firefox and Safari downloads.
 PR builds and manual runs leave versions alone.

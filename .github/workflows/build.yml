@@ -33,12 +33,15 @@ jobs:
       - run: bun run package
       - run: bun run lint:firefox
       - run: bun run verify
+      - name: Archive Safari project
+        working-directory: artifacts/safari
+        run: zip -qrX ../safari-xcode.zip "Card Autofill"
       - uses: actions/upload-artifact@v7
         with:
           name: card-autofill
           path: artifacts/
           if-no-files-found: error
-      - name: Commit and tag verified version
+      - name: Tag and release verified packages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,3 +54,5 @@ jobs:
           git commit -m "chore(release): $tag"
           git tag "$tag"
           git -c 'credential.helper=!gh auth git-credential' push --atomic origin HEAD:main "refs/tags/$tag"
+          gh release create "$tag" --verify-tag --title "Card Autofill $tag" --generate-notes \
+            artifacts/chrome.zip artifacts/firefox.xpi artifacts/safari-xcode.zip
