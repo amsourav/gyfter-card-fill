@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="22yqHxyMflh5Lad6WY78U30OZNxv1PTbKu8ziXf0Tao">
+  <meta name="description" content="Card Autofill fills saved payment details on pay.gyftr.com when you choose a card. Manage cards in your browser with an optional master password.">
+  <title>Card Autofill | Browser extension</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: auto; max-width: 1080px; padding: 32px 6%; color: #192036; font: 16px/1.6 system-ui, sans-serif; }
+    header, footer { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+    header strong { margin-right: auto; font-size: 20px; letter-spacing: -.04em; }
+    a { color: #314db6; text-underline-offset: 4px; }
+    main { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 6%; margin: 64px auto; }
+    h1 { font-size: clamp(36px, 4.5vw, 56px); line-height: 1.08; letter-spacing: -.05em; margin: 0; }
+    p { color: #48546f; }
+    .download { display: inline-block; padding: 12px 20px; margin: 8px 0; border-radius: 10px; text-decoration: none; font-weight: 600; color: white; background: #3956c3; }
+    .download:hover { background: #253f9a; }
+    img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; }
+    footer { border-top: 1px solid #dde2ee; padding-top: 20px; font-size: 14px; color: #48546f; }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; margin: 40px auto; gap: 28px; }
+      img { max-width: 420px; justify-self: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Card Autofill</strong>
+    <a href="https://github.com/amsourav/gyfter-card-fill/issues">Support</a>
+    <a href="https://github.com/amsourav/gyfter-card-fill/blob/main/docs/privacy.md">Privacy</a>
+  </header>
+  <main>
+    <div>
+      <h1>Choose a card at checkout.</h1>
+      <p>On pay.gyftr.com, select a saved card to fill its number, name and expiry. You enter the CVV yourself and review the payment.</p>
+      <p>Cards stay in your browser profile. Set a master password to encrypt them, or leave it off to store them unencrypted.</p>
+      <a class="download" href="https://github.com/amsourav/gyfter-card-fill/releases/latest">Download Card Autofill</a>
+      <p><a href="https://github.com/amsourav/gyfter-card-fill#install">Installation instructions</a></p>
+    </div>
+    <img src="store-settings.png" alt="Card Autofill settings showing two sample cards and the form for adding a card">
+  </main>
+  <footer>Independent browser extension. Not affiliated with GyFTR.
+    <a href="https://github.com/amsourav/gyfter-card-fill">Source code</a>
+  </footer>
+</body>
+</html>
