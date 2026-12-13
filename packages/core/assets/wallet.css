@@ -30,7 +30,10 @@ body {
   color: var(--ink);
   background: var(--surface);
 }
-.popup { width: 372px; max-width: 100vw; }
+.popup { width: 372px; }
+@media (hover: none) and (pointer: coarse) {
+  .popup { width: min(372px, 100vw); }
+}
 .settings { padding: 32px 16px; background: var(--soft); }
 .wallet {
   max-width: 484px;
@@ -57,7 +60,7 @@ header { border-bottom: 1px solid var(--line); }
 footer, #security { background: var(--soft); }
 footer { min-height: 50px; padding-block: 4px; }
 h1, h2 { margin: 0; letter-spacing: -.035em; color: var(--ink); }
-h1 { display: flex; align-items: center; gap: 9px; font-size: 16px; }
+h1 { display: flex; align-items: center; gap: 9px; font-size: 16px; white-space: nowrap; }
 h1::before {
   content: "";
   background: var(--accent) center / 21px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='3'/%3E%3Cpath d='M3 10h18M6 15h5'/%3E%3C/svg%3E");
@@ -99,14 +102,17 @@ header button:hover, footer button:hover { text-decoration: underline; }
   width: 100%;
   padding: 18px;
   border-radius: 15px;
-  background: repeating-radial-gradient(circle at 100% 86%, transparent 0 6px, #ffffff20 6px 7px, transparent 7px 8px) right center / 108px 100% no-repeat,
+  background: radial-gradient(circle at 100% 86%, transparent 60px, #172652 155px),
+    repeating-radial-gradient(circle at 100% 86%, transparent 0 6px, #ffffff20 6px 7px, transparent 7px 8px),
     radial-gradient(ellipse at 110% 120%, #647ee8, transparent 70%), #172652;
   color: white;
   transition: filter .15s;
 }
-strong, .meta { overflow-wrap: anywhere; }
+.featured strong, .compact strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.featured .meta { overflow-wrap: anywhere; }
+.featured .meta span { flex: none; }
 .number, .featured .meta { grid-column: 1 / -1; }
-.number { margin: 22px 0 10px; font: 19px ui-monospace, monospace; letter-spacing: 1px; }
+.number { margin: 22px 0 10px; font: 19px ui-monospace, monospace; letter-spacing: 1px; white-space: nowrap; }
 .meta { font-weight: 400; font-variant-numeric: tabular-nums; }
 .badge {
   font: 600 12px system-ui;
@@ -127,7 +133,7 @@ strong, .meta { overflow-wrap: anywhere; }
   padding: 15px 0;
   flex: 1;
 }
-.compact .meta { grid-column: 2; font-size: 13px; color: var(--muted); }
+.compact .meta { grid-column: 2; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .saved:nth-child(n+3), .picker:nth-child(n+3) { border-top: 1px solid var(--line); border-radius: 0; }
 .mini {
   grid-row: 1 / 3;
