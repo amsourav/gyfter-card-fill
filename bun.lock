@@ -12,19 +12,19 @@
     },
     "packages/chrome": {
       "name": "@card-autofill/chrome",
-      "version": "2.1.0",
+      "version": "2.2.0",
     },
     "packages/core": {
       "name": "@card-autofill/core",
-      "version": "2.1.0",
+      "version": "2.2.0",
     },
     "packages/firefox": {
       "name": "@card-autofill/firefox",
-      "version": "2.1.0",
+      "version": "2.2.0",
     },
     "packages/safari": {
       "name": "@card-autofill/safari",
-      "version": "2.1.0",
+      "version": "2.2.0",
     },
   },
   "packages": {
