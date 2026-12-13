@@ -1,4 +1,5 @@
 {
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArJjVtQFs2KT9SKt/tq4WRrfA0Z6d15zzas/64eY1+WRY55Rs6/zKh6p+SKdJ3w5FUhIwV4I81q8SE4q3YLHngm7aKKqS9AqZ/EOA1ZFMdY8GZo3sZqm2TYbDNNLGV4tmILhBwbVVGj/QjkPavfE6+C4Hu3zYqiqVMCQQkGxYrE2wN/UwRhnXvmW4QiGDIwYI10diKWd/gT8ibb/UXKPNPjGgBZijvTXIV9+/57sYwMw13DMK7M5xp4oKmIcqT0rQqN8Xb3CQBqA78SOhnCeoEj5rr5ke66n9kfkpMhsrwQPJAdTj8/4/OGHpWx8M0ttq9Y+jVMvBh5FTbOkFz6sEgwIDAQAB",
   "minimum_chrome_version": "102",
   "background": { "service_worker": "background.js" },
   "options_page": "options.html"

@@ -27,6 +27,17 @@ Download the package for your browser from **Releases**.
   in Xcode. Select the platform and signing team, build the app, then enable
   the extension in Safari and grant access to `pay.gyftr.com`.
 
+### Updating Chrome
+
+Keep the unpacked folder in one place. Replace its files with the next
+`chrome.zip` and click **Reload** in `chrome://extensions`.
+The fixed unpacked ID is `inpcgibaheaadioahphgdpnpnccfjnao`.
+Versions up to 2.2.0 used a folder-based ID. For the first switch, install
+the new build separately and re-enter your cards before removing the old one.
+Chrome Web Store installs also have their own ID and storage.
+
+See [Chrome Web Store setup](docs/chrome-store.md) for automated submission.
+
 ## Configure
 
 1. Right-click the extension icon → **Options** (or click **Manage** in the
