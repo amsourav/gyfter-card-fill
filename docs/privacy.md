@@ -17,5 +17,5 @@ without session storage, a decrypted copy is stored locally. It expires after
 To delete a card, open **Manage**, select the menu beside the card and choose
 **Delete**. Removing the extension deletes its local extension storage.
 
-For questions, use the [project issue tracker](https://github.com/amsourav/gyfter-card-fill/issues).
+For questions, use the [project issue tracker](https://github.com/amsourav/gyftr-card-fill/issues).
 Do not post card details or passwords.

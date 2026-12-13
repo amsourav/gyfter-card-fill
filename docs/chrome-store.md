@@ -29,7 +29,8 @@ password to encrypt your saved cards and use Lock vault to end an unlock.
 - `contextMenus` adds the user-triggered default card shortcut.
 - `https://pay.gyftr.com/*` allows the form filler to run only on the payment site.
 - No remote code. The extension bundles its scripts.
-- Privacy URL after merge: https://github.com/amsourav/gyfter-card-fill/blob/main/docs/privacy.md
+- Homepage: https://amsourav.github.io/gyftr-card-fill/
+- Privacy URL: https://github.com/amsourav/gyftr-card-fill/blob/main/docs/privacy.md
 
 ## Keyless GitHub Actions access
 
@@ -37,8 +38,8 @@ Use a dedicated Google Cloud project. In [Cloud Shell](https://shell.cloud.googl
 clone this repository and run the setup script from its root:
 
 ```sh
-git clone https://github.com/amsourav/gyfter-card-fill.git
-cd gyfter-card-fill
+git clone https://github.com/amsourav/gyftr-card-fill.git
+cd gyftr-card-fill
 bash scripts/setup-store.sh YOUR_PROJECT_ID
 ```
 
@@ -48,7 +49,7 @@ environment can use the provider. Add the printed service account email
 under **Account** in the Store dashboard. Google allows one service account
 per publisher, with access to that publisher's items.
 
-In the [GitHub environment](https://github.com/amsourav/gyfter-card-fill/settings/environments),
+In the [GitHub environment](https://github.com/amsourav/gyftr-card-fill/settings/environments),
 add four **environment variables** to `chrome-web-store`:
 
 - `CWS_PROVIDER` and `CWS_SERVICE_ACCOUNT` from the script.

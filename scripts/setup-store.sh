@@ -2,7 +2,7 @@
 set -euo pipefail
 
 project=${1:?Pass the Google Cloud project ID}
-repo=amsourav/gyfter-card-fill
+repo=amsourav/gyftr-card-fill
 pool=card-autofill
 account=card-autofill-store
 email="$account@$project.iam.gserviceaccount.com"
