@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "build": "bun scripts/build.mjs",
+    "version:ci": "bun scripts/version.mjs",
     "build:chrome": "bun scripts/build.mjs --target=chrome",
     "build:firefox": "bun scripts/build.mjs --target=firefox",
     "build:safari": "bun scripts/build.mjs --target=safari",
@@ -20,6 +21,7 @@
     "verify": "bun scripts/verify.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "3.2.0",
     "typescript": "^5.6.3",
     "web-ext": "^10.0.0"
   }
