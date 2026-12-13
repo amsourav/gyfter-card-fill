@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Autofill</title>
+  <link rel="stylesheet" href="wallet.css">
+</head>
+<body class="popup">
+  <header>
+    <h1>Card Autofill</h1>
+    <button id="manage">Manage</button>
+  </header>
+  <main>
+    <section id="lock-view" class="hidden">
+      <h2>Unlock your cards</h2>
+      <label for="password">Master password</label>
+      <input id="password" type="password" autocomplete="current-password">
+      <button class="primary" id="unlock">Unlock vault</button>
+      <div id="lock-error" role="alert"></div>
+    </section>
+    <section id="list-view" class="hidden">
+      <h2 id="picker-title">Choose a card</h2>
+      <div id="list-error" class="hidden" role="alert"></div>
+      <div id="card-list"></div>
+      <div id="empty-view" class="hidden">
+        <p>Save a card to fill its details at checkout.</p>
+        <button class="primary" id="add-first">Add a card</button>
+      </div>
+    </section>
+  </main>
+  <footer>pay.gyftr.com <button id="lock" class="hidden">Lock vault</button></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

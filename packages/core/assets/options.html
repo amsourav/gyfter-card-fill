@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Autofill Settings</title>
+  <link rel="stylesheet" href="wallet.css">
+</head>
+<body class="settings">
+  <div class="wallet">
+    <header><h1>Card Autofill</h1><span>Settings</span></header>
+    <main id="lock-view" class="hidden">
+      <h2>Manage your cards</h2>
+      <label for="lockPassword">Master password</label>
+      <input id="lockPassword" type="password" autocomplete="current-password">
+      <button class="primary" id="unlockBtn">Unlock vault</button>
+      <div id="lockMsg" role="alert"></div>
+    </main>
+    <div id="main-view" class="hidden">
+      <main>
+        <h2>Saved cards</h2>
+        <div id="cardList"></div>
+        <p id="noCards">Your first card will be your default.</p>
+        <h2>Add a card</h2>
+        <label for="label">Card label <span>(optional)</span></label>
+        <input id="label" placeholder="e.g. Everyday" autocomplete="off">
+        <div class="fields">
+          <div>
+            <label for="cardNumber">Card number</label>
+            <input id="cardNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="off">
+          </div>
+          <div>
+            <label for="expiry">Expiry</label>
+            <input id="expiry" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="off">
+          </div>
+        </div>
+        <label for="name">Name on card</label>
+        <input id="name" maxlength="45" placeholder="Full name" autocomplete="off">
+        <button class="primary" id="addBtn">Save card</button>
+        <div id="addMsg" role="status"></div>
+      </main>
+      <details id="security">
+        <summary>Master password <span class="badge" id="password-state"></span></summary>
+        <p id="security-banner"></p>
+        <div id="password-section"></div>
+      </details>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

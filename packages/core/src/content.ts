@@ -1,14 +1,19 @@
+import { ext } from "./browser";
+import type { Card, FillCardMessage, NotifyMessage } from "./cards";
+
 const FIELDS = { cardNumber: "#cardNum", name: "#nameCard", expiry: "#expDate" };
 
-// Set a value and fire input/change events, for fields that accept a single
-// programmatic update (name, expiry).
-function setNativeValue(el, value) {
-  const proto =
-    el instanceof HTMLTextAreaElement
-      ? HTMLTextAreaElement.prototype
-      : HTMLInputElement.prototype;
-  const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
-  if (setter) setter.call(el, value);
+const valueSetter = Object.getOwnPropertyDescriptor(
+  HTMLInputElement.prototype,
+  "value"
+)?.set;
+
+function setNativeValue(
+  el: HTMLInputElement | HTMLTextAreaElement,
+  value: string
+): void {
+  if (!valueSetter) return;
+  valueSetter.call(el, value);
   el.dispatchEvent(
     new InputEvent("input", {
       data: value,
@@ -20,18 +25,11 @@ function setNativeValue(el, value) {
   el.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-// The card number field has an anti-autofill guard: it only runs its card BIN
-// lookup (which the page uses to "prove" the number was entered by hand) when
-// React's onChange fires. A single programmatic value set does not trigger it,
-// but a character-by-character sequence of input events does.
-function typeCardNumber(el, value) {
+function typeCardNumber(el: HTMLInputElement, value: string): void {
+  if (!valueSetter) return;
   el.focus();
-  const setter = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    "value"
-  ).set;
   for (let i = 0; i < value.length; i++) {
-    setter.call(el, value.slice(0, i + 1));
+    valueSetter.call(el, value.slice(0, i + 1));
     el.dispatchEvent(
       new InputEvent("input", {
         data: value[i],
@@ -44,7 +42,7 @@ function typeCardNumber(el, value) {
   el.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
-function waitForElement(selector, timeout = 5000) {
+function waitForElement(selector: string, timeout = 5000): Promise<Element> {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(selector);
     if (existing) return resolve(existing);
@@ -63,11 +61,11 @@ function waitForElement(selector, timeout = 5000) {
   });
 }
 
-function showToast(message, isError = false) {
-  document.querySelectorAll(".gyftr-fill-toast").forEach((n) => n.remove());
+function showToast(message: string, isError = false): void {
+  document.querySelectorAll(".card-autofill-toast").forEach((n) => n.remove());
 
   const toast = document.createElement("div");
-  toast.className = "gyftr-fill-toast";
+  toast.className = "card-autofill-toast";
   toast.textContent = message;
   toast.style.cssText = [
     "position: fixed",
@@ -88,37 +86,50 @@ function showToast(message, isError = false) {
   setTimeout(() => toast.remove(), 5000);
 }
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (!msg) return;
-  if (msg.type === "NOTIFY") {
-    showToast(msg.message, true);
-    return;
-  }
-  if (msg.type === "FILL_CARD" && msg.card) {
-    fillCard(msg.card).then(sendResponse);
-    return true; // keep the message channel open for the async response
-  }
-});
-
-async function fillCard(card) {
+async function fillCard(card: Card): Promise<{ ok: boolean }> {
   if (!card.cardNumber || !card.name || !card.expiry) {
     showToast("Card details are incomplete.", true);
     return { ok: false };
   }
-
   try {
     const cardEl = await waitForElement(FIELDS.cardNumber);
     const nameEl = await waitForElement(FIELDS.name);
     const expEl = await waitForElement(FIELDS.expiry);
 
-    typeCardNumber(cardEl, card.cardNumber);
-    setNativeValue(nameEl, card.name);
-    setNativeValue(expEl, card.expiry);
+    typeCardNumber(cardEl as HTMLInputElement, card.cardNumber);
+    setNativeValue(nameEl as HTMLInputElement, card.name);
+    setNativeValue(expEl as HTMLInputElement, card.expiry);
 
     showToast("Card number, name and expiry filled. Enter your CVV to continue.");
     return { ok: true };
-  } catch (e) {
+  } catch {
     showToast("Could not find the card form on this page.", true);
     return { ok: false };
   }
 }
+
+function isNotify(msg: unknown): msg is NotifyMessage {
+  return (
+    typeof msg === "object" && msg !== null && (msg as NotifyMessage).type === "NOTIFY"
+  );
+}
+
+function isFillCard(msg: unknown): msg is FillCardMessage {
+  return (
+    typeof msg === "object" &&
+    msg !== null &&
+    (msg as FillCardMessage).type === "FILL_CARD" &&
+    Boolean((msg as FillCardMessage).card)
+  );
+}
+
+ext.runtime.onMessage.addListener((raw, _sender, sendResponse) => {
+  if (isNotify(raw)) {
+    showToast(raw.message, true);
+    return;
+  }
+  if (isFillCard(raw)) {
+    fillCard(raw.card).then(sendResponse);
+    return true;
+  }
+});
