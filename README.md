@@ -62,3 +62,21 @@ Load `dist/chrome` directly for development. Run `bun run package:chrome`
 or `bun run package:firefox` to build one archive. Chrome packaging uses `zip`.
 On macOS with Xcode, `bun run package` builds all targets in `artifacts/`.
 Run `bun run verify` to compare their contents with `dist/` and list the Xcode targets.
+
+## Versioning
+
+Use Conventional Commits on `main`. For squash merges, use a conventional PR
+title and keep it as the squash commit subject.
+
+| Example | Bump |
+| --- | --- |
+| `fix(popup): restore focus` or `perf: reduce startup work` | Patch |
+| `feat(safari): add a shortcut` | Minor |
+| `feat!: change the vault format` or a `BREAKING CHANGE:` footer | Major |
+| `docs: update setup` or `chore: refresh dependencies` | None |
+
+On pushes to `main`, Actions selects the highest bump since the current
+`vX.Y.Z` tag. Before the first tag it reads all non-merge commits.
+Changesets versions all workspaces together. After package verification
+and artifact upload, Actions pushes the version commit and tag together.
+PR builds and manual runs leave versions alone.

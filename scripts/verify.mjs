@@ -1,11 +1,15 @@
 import { $ } from "bun";
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
+import { version } from "../package.json";
 
 const project = "artifacts/safari/Card Autofill";
+assert.equal((await Bun.file("packages/core/package.json").json()).version, version);
 for (const target of ["chrome", "firefox", "safari"]) {
   const dist = `dist/${target}`;
   const manifest = await Bun.file(`${dist}/manifest.json`).json();
+  assert.equal((await Bun.file(`packages/${target}/package.json`).json()).version, version);
+  assert.equal(manifest.version, version);
   const files = [
     "manifest.json",
     ...Object.values(manifest.icons),
