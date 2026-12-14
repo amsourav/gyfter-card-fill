@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       check_auth:
-        description: Test Google authentication without uploading or publishing
+        description: Check published Store version without uploading or publishing
         type: boolean
         default: false
       store_tag:
@@ -107,6 +107,21 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore
           create_credentials_file: false
+      - name: Verify published Chrome Web Store item
+        if: inputs.check_auth
+        env:
+          ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          PUBLISHER: ${{ vars.CWS_PUBLISHER_ID }}
+          ITEM: ${{ vars.CWS_ITEM_ID }}
+        run: |
+          curl --fail-with-body -sS -H "Authorization: Bearer $ACCESS_TOKEN" \
+            "https://chromewebstore.googleapis.com/v2/publishers/$PUBLISHER/items/$ITEM:fetchStatus" |
+            jq -er --arg item "$ITEM" '
+              if .error then error(.error.message) else
+                select(.itemId == $item and (.takenDown != true)) |
+                .publishedItemRevisionStatus | select(.state == "PUBLISHED") |
+                .distributionChannels[].crxVersion
+              end'
       - name: Submit for Chrome Web Store review
         if: ${{ !inputs.check_auth }}
         env:

@@ -55,8 +55,8 @@ add four **environment variables** to `chrome-web-store`:
 - `CWS_PROVIDER` and `CWS_SERVICE_ACCOUNT` from the script.
 - `CWS_PUBLISHER_ID` and `CWS_ITEM_ID` from the dashboard.
 
-Run **Package extensions** on `main` with `check_auth` selected to test Google
-authentication without uploading anything. This does not verify Store permissions.
+Run **Package extensions** on `main` with `check_auth` selected to read the
+published version through the Store API without uploading anything.
 
 Set the **repository variable** `CWS_AUTO_PUBLISH` to `true` to submit each
 new GitHub release. No private key or refresh token is needed. To submit one

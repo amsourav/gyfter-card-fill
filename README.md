@@ -17,10 +17,10 @@ optional **master-password encrypted vault**, and **never stores or fills CVV**.
 
 ## Install
 
-Download the package for your browser from **Releases**.
-
-- Chrome desktop. Extract `chrome.zip`. In `chrome://extensions`, enable
-  Developer mode and select **Load unpacked** on the extracted folder.
+- Chrome desktop. [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/card-autofill/afpcpodgagpmclekmcodpmejeimpjahk) for automatic updates.
+- For manual installs, download your browser's package from **Releases**.
+  For Chrome, extract `chrome.zip`, enable Developer mode in `chrome://extensions`
+  and select **Load unpacked** on the extracted folder.
 - Firefox desktop. Load `firefox.xpi` temporarily in `about:debugging`.
   Regular installs on desktop and Android require Mozilla signing.
 - Safari on macOS and iOS. Extract `safari-xcode.zip`. Open `Card Autofill/Card Autofill.xcodeproj`
